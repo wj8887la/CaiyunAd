@@ -7,6 +7,10 @@
 # 禁用统计上传
 DOMAIN,gather.colorfulclouds.net,REJECT
 
+[Rewrite]
+# 广告日志上报
+^https?:\/\/ad\.cyapi\.cn\/v\d+\/log reject-200
+
 [Script]
 # 广告净化/弹窗AD/去除亲友卡/去除悬浮模块
 http-response ^https?:\/\/(ad|biz|wrapper|starplucker)\.cyapi\.cn\/.+\/((activity\?app_name|operation|config|req\?app_name=weather)|v\d\/(trial_card\/info|entries|friend_cards|token\/device)) script-path=https://cdn.jsdelivr.net/gh/wj8887la/CaiyunAd@main/caiyun.js, requires-body=true, tag=彩云广告净化
