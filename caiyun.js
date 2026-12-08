@@ -15,6 +15,10 @@ try {
     var old = !!ver && ver.localeCompare("7.20.0", undefined, { numeric: true }) < 0;
     $done({ body: old ? '{"status":"ok","activities":[{"items":[{}]}]}' : '{"status":"ok","activities":[]}' });
   }
+  // —— 首页弹窗决策（cypage conditions）：保留结构、清空弹窗 ——
+  else if (/cypage\/.+conditions/.test(url)) {
+    $done({ body: '{"popups":[],"actions":[],"results":[]}' });
+  }
   // —— 广告净化：横幅 / 入口 / 亲友卡 / 试用卡 / 聚合请求 ——
   else if (/banners|entries|friend_cards|trial_card\/info|req\?app_name=weather|conditions/.test(url)) {
     $done({ body: "{}" });
@@ -58,6 +62,17 @@ try {
       obj.show_upcoming_renewal = false;
       obj.svip = { is_auto_renewal: true, expires_time: EXP };
       changed = true;
+    }
+
+    // —— 全局配置：剔除降水图/地图页排版里的 AD 广告位 ——
+    if (/\/v\d+\/config$/.test(url.split("?")[0])) {
+      ["pic_page_card_orders", "map_page_card_orders"].forEach(function (k) {
+        if (Array.isArray(obj[k])) {
+          var before = obj[k].length;
+          obj[k] = obj[k].filter(function (c) { return !/^AD/i.test(c.name || ""); });
+          if (obj[k].length !== before) changed = true;
+        }
+      });
     }
 
     $done(changed ? { body: JSON.stringify(obj) } : {});
